@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Pour Mon Amour ❤️</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    overflow:hidden;
+    background:black;
+    font-family:'Segoe UI',sans-serif;
+    color:white;
+}
+
+canvas{
+    position:fixed;
+    top:0;
+    left:0;
+}
+
+#centerText{
+    position:absolute;
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-50%);
+    text-align:center;
+    opacity:0;
+    transition:1s;
+    z-index:10;
+}
+
+#centerText h1{
+    font-size:70px;
+    color:#ff4da6;
+    text-shadow:0 0 20px #ff4da6;
+}
+
+#heart{
+    font-size:100px;
+    animation:beat 0.6s infinite;
+    display:inline-block;
+}
+
+@keyframes beat{
+    0%{transform:scale(1);}
+    50%{transform:scale(1.3);}
+    100%{transform:scale(1);}
+}
+
+#message{
+    position:absolute;
+    top:55%;
+    left:50%;
+    transform:translateX(-50%);
+    width:80%;
+    text-align:center;
+    font-size:28px;
+    opacity:0;
+    z-index:10;
+}
+
+.flower{
+    position:absolute;
+    top:-50px;
+    font-size:35px;
+    animation:fall linear forwards;
+}
+
+@keyframes fall{
+    to{
+        transform:translateY(110vh) rotate(360deg);
+    }
+}
+
+#blackhole{
+    position:absolute;
+    top:50%;
+    left:50%;
+    width:0;
+    height:0;
+    background:radial-gradient(circle, rgba(0,0,0,1) 20%, rgba(0,0,0,0) 70%);
+    border-radius:50%;
+    transform:translate(-50%,-50%);
+    z-index:15;
+}
+
+#bouquet{
+    position:absolute;
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-50%) scale(0);
+    text-align:center;
+    opacity:0;
+    transition:1s;
+    z-index:20;
+}
+
+#bouquet .flowers{
+    font-size:120px;
+}
+
+#bouquet p{
+    margin-top:20px;
+    font-size:30px;
+    color:#ffd6e7;
+}
+
+#signature{
+    position:absolute;
+    bottom:15px;
+    width:100%;
+    text-align:center;
+    font-size:18px;
+    color:#ccc;
+    opacity:0;
+    z-index:30;
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="canvas"></canvas>
+
+<div id="centerText">
+    <h1>Bonjour mon amour</h1>
+    <div id="heart">❤️</div>
+</div>
+
+<div id="message">
+    J’espère que vous êtes bien réveillé aujourd’hui et que vous vous sentez bien pour démarrer cette journée… et que vous avez pensé à moi ❤️
+</div>
+
+<div id="blackhole"></div>
+
+<div id="bouquet">
+    <div class="flowers">💐🌹🌷🌸🌺</div>
+    <p>Je vous offre ce bouquet de fleurs pour commencer la journée ❤️</p>
+</div>
+
+<div id="signature">
+    C’est comme ça qu’un Gabonais a appris à faire quelque chose 😎🇬🇦
+</div>
+
+<script>
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let fireworks = [];
+let particles = [];
+
+class Firework{
+    constructor(){
+        this.x = Math.random()*canvas.width;
+        this.y = canvas.height;
+        this.targetY = Math.random()*canvas.height/2 + 100;
+        this.speed = 5;
+        this.exploded = false;
+        this.color = `hsl(${Math.random()*360},100%,60%)`;
+    }
+
+    update(){
+        if(this.y > this.targetY){
+            this.y -= this.speed;
+        }else if(!this.exploded){
+            this.explode();
+            this.exploded = true;
+        }
+    }
+
+    explode(){
+        for(let i=0;i<80;i++){
+            particles.push(new Particle(this.x,this.y,this.color));
+        }
+    }
+
+    draw(){
+        ctx.beginPath();
+        ctx.arc(this.x,this.y,3,0,Math.PI*2);
+        ctx.fillStyle=this.color;
+        ctx.fill();
+    }
+}
+
+class Particle{
+    constructor(x,y,color){
+        this.x=x;
+        this.y=y;
+        this.color=color;
+        this.angle=Math.random()*Math.PI*2;
+        this.speed=Math.random()*6+2;
+        this.life=100;
+    }
+
+    update(){
+        this.x += Math.cos(this.angle)*this.speed;
+        this.y += Math.sin(this.angle)*this.speed;
+        this.life--;
+    }
+
+    draw(){
+        ctx.beginPath();
+        ctx.arc(this.x,this.y,2,0,Math.PI*2);
+        ctx.fillStyle=this.color;
+        ctx.fill();
+    }
+}
+
+function animate(){
+    requestAnimationFrame(animate);
+
+    ctx.fillStyle="rgba(0,0,0,0.2)";
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+
+    fireworks.forEach((fw,i)=>{
+        fw.update();
+        fw.draw();
+
+        if(fw.exploded){
+            fireworks.splice(i,1);
+        }
+    });
+
+    particles.forEach((p,i)=>{
+        p.update();
+        p.draw();
+
+        if(p.life<=0){
+            particles.splice(i,1);
+        }
+    });
+}
+
+animate();
+
+function launchFireworks(count, delay){
+    for(let i=0;i<count;i++){
+        setTimeout(()=>{
+            fireworks.push(new Firework());
+        }, i*delay);
+    }
+}
+
+launchFireworks(10,700);
+
+setTimeout(()=>{
+    fireworks.push(new Firework());
+
+    setTimeout(()=>{
+        document.getElementById("centerText").style.opacity=1;
+    },1500);
+
+},8000);
+
+function createFlowers(){
+    for(let i=0;i<40;i++){
+        let flower=document.createElement("div");
+        flower.className="flower";
+        flower.innerHTML=["🌸","🌹","🌺","🌷"][Math.floor(Math.random()*4)];
+        flower.style.left=Math.random()*100+"vw";
+        flower.style.animationDuration=(Math.random()*5+5)+"s";
+        document.body.appendChild(flower);
+
+        setTimeout(()=>{
+            flower.remove();
+        },10000);
+    }
+}
+
+setTimeout(()=>{
+    document.getElementById("message").style.opacity=1;
+    createFlowers();
+},13000);
+
+setTimeout(()=>{
+    let bh=document.getElementById("blackhole");
+    bh.style.transition="2s";
+    bh.style.width="2000px";
+    bh.style.height="2000px";
+
+    document.getElementById("centerText").style.transform="translate(-50%,-50%) scale(0)";
+    document.getElementById("message").style.transform="translateX(-50%) scale(0)";
+},21000);
+
+setTimeout(()=>{
+    let bouquet=document.getElementById("bouquet");
+    bouquet.style.opacity=1;
+    bouquet.style.transform="translate(-50%,-50%) scale(1)";
+},25000);
+
+setTimeout(()=>{
+    document.getElementById("signature").style.opacity=1;
+},28000);
+
+</script>
+
+</body>
+</html>
